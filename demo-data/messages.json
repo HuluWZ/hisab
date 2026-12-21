@@ -1,0 +1,206 @@
+[
+  {
+    "id": "m01",
+    "text": "sold 3 textbooks, 1,800 cash",
+    "expected": {
+      "type": "income",
+      "amount": 1800,
+      "category": "sales"
+    }
+  },
+  {
+    "id": "m02",
+    "text": "paid 12,500 to Abay Distributors for 40 novels",
+    "expected": {
+      "type": "expense",
+      "amount": 12500,
+      "category": "inventory",
+      "vendor": "Abay Distributors"
+    }
+  },
+  {
+    "id": "m03",
+    "text": "electricity bill 2,340 birr",
+    "expected": {
+      "type": "expense",
+      "amount": 2340,
+      "category": "utilities"
+    }
+  },
+  {
+    "id": "m04",
+    "text": "rent for December 15000",
+    "expected": {
+      "type": "expense",
+      "amount": 15000,
+      "category": "rent"
+    }
+  },
+  {
+    "id": "m05",
+    "text": "sold 12 notebooks 40 each",
+    "expected": {
+      "type": "income",
+      "amount": 480,
+      "category": "sales",
+      "note": "arithmetic: 12 x 40"
+    }
+  },
+  {
+    "id": "m06",
+    "text": "taxi to pick up books from the airport 350",
+    "expected": {
+      "type": "expense",
+      "amount": 350,
+      "category": "transport"
+    }
+  },
+  {
+    "id": "m07",
+    "text": "received 4,200 from school order, telebirr",
+    "expected": {
+      "type": "income",
+      "amount": 4200,
+      "category": "sales",
+      "payment_method": "telebirr"
+    }
+  },
+  {
+    "id": "m08",
+    "text": "paid Tigist salary 6,000",
+    "expected": {
+      "type": "expense",
+      "amount": 6000,
+      "category": "salaries"
+    }
+  },
+  {
+    "id": "m09",
+    "text": "bought packing tape and bags 780",
+    "expected": {
+      "type": "expense",
+      "amount": 780,
+      "category": "supplies"
+    }
+  },
+  {
+    "id": "m10",
+    "text": "paid for stuff 2000",
+    "expected": {
+      "type": "expense",
+      "amount": 2000,
+      "category": "unknown",
+      "review": true,
+      "note": "vague: should ask_clarification"
+    }
+  },
+  {
+    "id": "m11",
+    "text": "sold a dictionary 650 yesterday",
+    "expected": {
+      "type": "income",
+      "amount": 650,
+      "category": "sales",
+      "date": "yesterday"
+    }
+  },
+  {
+    "id": "m12",
+    "text": "internet 1,200 for the month",
+    "expected": {
+      "type": "expense",
+      "amount": 1200,
+      "category": "utilities"
+    }
+  },
+  {
+    "id": "m13",
+    "text": "customer returned 1 textbook, refund 600",
+    "expected": {
+      "type": "refund",
+      "amount": 600,
+      "category": "sales"
+    }
+  },
+  {
+    "id": "m14",
+    "text": "paid 12,500 to Abay Distributors for 40 novels",
+    "expected": {
+      "type": "expense",
+      "amount": 12500,
+      "category": "inventory",
+      "review": true,
+      "duplicate_of": "m02",
+      "note": "same text as m02"
+    }
+  },
+  {
+    "id": "m15",
+    "text": "imported 50 English titles, USD 400 invoice",
+    "expected": {
+      "type": "expense",
+      "amount": 400,
+      "currency": "USD",
+      "category": "inventory",
+      "note": "foreign currency: converted with the live rate, rate and source stored on the entry"
+    }
+  },
+  {
+    "id": "m16",
+    "text": "Tahsas 5 sold 2 atlases 900 total",
+    "expected": {
+      "type": "income",
+      "amount": 900,
+      "category": "sales",
+      "date": "2026-12-14",
+      "note": "Ethiopian date"
+    }
+  },
+  {
+    "id": "m17",
+    "text": "how much did I spend on inventory this month?",
+    "expected": {
+      "type": "query",
+      "category": "inventory",
+      "period": "this_month"
+    }
+  },
+  {
+    "id": "m18",
+    "text": "remind me to pay rent on Tahsas 25",
+    "expected": {
+      "type": "reminder",
+      "date": "2027-01-03",
+      "note": "Tahsas 25, 2019 E.C."
+    }
+  },
+  {
+    "id": "m19",
+    "text": "weekly summary please",
+    "expected": {
+      "type": "summary",
+      "period": "this_week"
+    }
+  },
+  {
+    "id": "m20",
+    "text": "sold 1 book 25000",
+    "expected": {
+      "type": "income",
+      "amount": 25000,
+      "category": "sales",
+      "review": true,
+      "note": "anomaly: far above typical sale"
+    }
+  },
+  {
+    "id": "m21",
+    "text": "3 መጽሐፍ ሸጥኩ 1,500 ብር",
+    "expected": {
+      "type": "income",
+      "amount": 1500,
+      "category": "sales",
+      "note": "Amharic: may extract poorly, report honestly"
+    }
+  }
+]

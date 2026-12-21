@@ -1,0 +1,27 @@
+:root { --ink: #1c1b19; --mute: #6b665c; --line: #e4dfd3; --bg: #faf8f3; --card: #fff; --accent: #1f6f5b; --warn: #b4541a; --bad: #a32929; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+header h1 { font-size: 18px; margin: 0; }
+header .meta { color: var(--mute); font-size: 12px; margin-left: auto; text-align: right; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+nav button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--mute); font: inherit; }
+nav button.on { background: var(--ink); color: #fff; }
+main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+h2 { font-size: 15px; margin: 0 0 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 16px; overflow-x: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mute); font-weight: 500; font-size: 12px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.in { color: var(--accent); } .out { color: var(--bad); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: #eee9dc; }
+.pill.warn { background: #f7e1d0; color: var(--warn); } .pill.ok { background: #d7ebe3; color: var(--accent); } .pill.bad { background: #f3d6d6; color: var(--bad); }
+button.act { border: 1px solid var(--line); background: var(--card); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+button.act.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; background: #f7e1d0; color: var(--warn); }
+.login { max-width: 360px; margin: 80px auto; }
+.mute { color: var(--mute); }
+pre { margin: 0; white-space: pre-wrap; font-size: 12px; }

@@ -1,0 +1,215 @@
+{
+  "ranAt": "2026-12-21T09:35:50.660Z",
+  "passed": 25,
+  "total": 26,
+  "rows": [
+    {
+      "id": "m01",
+      "text": "sold 3 textbooks, 1,800 cash",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 1800 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m02",
+      "text": "paid 12,500 to Abay Distributors for 40 novels",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 12500 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m03",
+      "text": "electricity bill 2,340 birr",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 2340 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m04",
+      "text": "rent for December 15000",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 15000 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m05",
+      "text": "sold 12 notebooks 40 each",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 480 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m06",
+      "text": "taxi to pick up books from the airport 350",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 350 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m07",
+      "text": "received 4,200 from school order, telebirr",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 4200 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m08",
+      "text": "paid Tigist salary 6,000",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 6000 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m09",
+      "text": "bought packing tape and bags 780",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 780 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m10",
+      "text": "paid for stuff 2000",
+      "outcome": "clarify",
+      "pass": true,
+      "why": "expected review, got clarify",
+      "categoryOk": null
+    },
+    {
+      "id": "m11",
+      "text": "sold a dictionary 650 yesterday",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 650 date 2026-12-20",
+      "categoryOk": true
+    },
+    {
+      "id": "m12",
+      "text": "internet 1,200 for the month",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 1200 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m13",
+      "text": "customer returned 1 textbook, refund 600",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 600 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m14",
+      "text": "paid 12,500 to Abay Distributors for 40 novels",
+      "outcome": "held",
+      "pass": true,
+      "why": "expected review, got held",
+      "categoryOk": true
+    },
+    {
+      "id": "m15",
+      "text": "imported 50 English titles, USD 400 invoice",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind expense amount 400 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "m16",
+      "text": "Tahsas 5 sold 2 atlases 900 total",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 900 date 2026-12-14",
+      "categoryOk": true
+    },
+    {
+      "id": "m17",
+      "text": "how much did I spend on inventory this month?",
+      "outcome": "query",
+      "pass": true,
+      "why": "got query",
+      "categoryOk": null
+    },
+    {
+      "id": "m18",
+      "text": "remind me to pay rent on Tahsas 25",
+      "outcome": "reminder",
+      "pass": true,
+      "why": "date 2027-01-03 vs 2027-01-03",
+      "categoryOk": null
+    },
+    {
+      "id": "m19",
+      "text": "weekly summary please",
+      "outcome": "summary",
+      "pass": true,
+      "why": "got summary",
+      "categoryOk": null
+    },
+    {
+      "id": "m20",
+      "text": "sold 1 book 25000",
+      "outcome": "held",
+      "pass": true,
+      "why": "expected review, got held",
+      "categoryOk": true
+    },
+    {
+      "id": "m21",
+      "text": "3 መጽሐፍ ሸጥኩ 1,500 ብር",
+      "outcome": "posted",
+      "pass": true,
+      "why": "kind income amount 1500 date 2026-12-21",
+      "categoryOk": true
+    },
+    {
+      "id": "r01",
+      "text": "receipt receipts/r01.png",
+      "outcome": "posted",
+      "pass": true,
+      "why": "amount 12500 vendor Abay Distributors",
+      "categoryOk": true
+    },
+    {
+      "id": "r02",
+      "text": "receipt receipts/r02.png",
+      "outcome": "posted",
+      "pass": true,
+      "why": "amount 2340 vendor City Power Office",
+      "categoryOk": true
+    },
+    {
+      "id": "r03",
+      "text": "receipt receipts/r03.png",
+      "outcome": "posted",
+      "pass": true,
+      "why": "amount 780 vendor Merkato Stationery",
+      "categoryOk": true
+    },
+    {
+      "id": "r04",
+      "text": "receipt receipts/r04.png",
+      "outcome": "posted",
+      "pass": false,
+      "why": "amount 1150 vendor Bole Print Shop",
+      "categoryOk": true
+    },
+    {
+      "id": "r05",
+      "text": "receipt receipts/r05.png",
+      "outcome": "held",
+      "pass": true,
+      "why": "amount 12500 vendor Abay Distributors",
+      "categoryOk": true
+    }
+  ]
+}

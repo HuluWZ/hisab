@@ -1,0 +1,64 @@
+{
+  "_comment": "Reminder rules for Hisab. ALL entries are UNVERIFIED: no official Ministry of Revenues page was found, only secondary guides that disagree. Check each against official MoR guidance before the demo, then set verified=true. Hisab reminds only; it never computes tax. Dates are Ethiopian-calendar (months 1-13; Hamle = month 11; Ethiopian months have 30 days, Pagume 5-6).",
+  "reminder_offsets_days": [7, 3, 1],
+  "deadlines": [
+    {
+      "id": "vat-monthly",
+      "label": "VAT return and payment",
+      "applies_to": "VAT-registered businesses",
+      "frequency": "monthly",
+      "rule": "by the last day of the month after the tax period",
+      "due_ethiopian_day": 30,
+      "verified": false,
+      "conflict": "One 2024 guide says 'the 30th of the next month'; 2026 guides say 'last day of the following month'. Likely the same thing in the Ethiopian calendar, but confirm.",
+      "sources": [
+        "https://quaderno.io/guides/ethiopia/vat/",
+        "https://www.apexhab.com/2026/03/27/value-added-tax-vat-registration-and-filing-procedures-in-ethiopia-a-comprehensive-guide/",
+        "https://www.mofed.gov.et/media/filer_public/a7/ff/a7ff1a1d-c013-444d-8315-7803422b9782/vat_proclamation_latest_draft-_english_-2023_1.pdf"
+      ]
+    },
+    {
+      "id": "withholding-monthly",
+      "label": "Withholding tax on supplier payments",
+      "applies_to": "Businesses that withhold on payments to suppliers",
+      "frequency": "monthly",
+      "rule": "by the 30th of the next month",
+      "due_ethiopian_day": 30,
+      "verified": false,
+      "conflict": "Only a 2024 secondary guide found; thresholds (goods over 10,000, services over 500 ETB) may have changed. Check current rules.",
+      "sources": [
+        "https://www.apexhab.com/2024/05/27/tax-registration-procedures-of-ethiopia/"
+      ]
+    },
+    {
+      "id": "income-tax-category-c",
+      "label": "Annual income tax declaration (Category C, individuals)",
+      "applies_to": "Small sole traders in Category C",
+      "frequency": "yearly",
+      "rule": "within Hamle (month 11)",
+      "due_ethiopian_month": 11,
+      "due_ethiopian_day": 30,
+      "verified": false,
+      "conflict": "One source says within Hamle; another says Hamle 1 to Nehase 30. Hamle 30 is about 6 August.",
+      "sources": [
+        "https://etelsa.org/resources/resources/0232ad16-0831-11ee-a790-0cc47a802d36.pdf",
+        "https://www.apexhab.com/2024/05/27/tax-registration-procedures-of-ethiopia/"
+      ]
+    },
+    {
+      "id": "income-tax-category-ab",
+      "label": "Annual income tax return (Category A and B)",
+      "applies_to": "Larger businesses",
+      "frequency": "yearly",
+      "rule": "within 4 months after the end of the fiscal year (fiscal year runs about 8 July to 7 July)",
+      "due_ethiopian_month": 2,
+      "due_ethiopian_day": 28,
+      "verified": false,
+      "conflict": "Sources say about 7-8 November (roughly Tikimt 28). Sources also disagree on Category B windows, and 2024-2025 reforms (Proclamation 1395/2025) may have changed the rules. Do not use in the demo until confirmed.",
+      "sources": [
+        "https://www.openaccountants.com/skills/et-tax-overview",
+        "https://www.legal500.com/guides/chapter/ethiopia-doing-business-in/?export-pdf="
+      ]
+    }
+  ]
+}

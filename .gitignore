@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules/
+.netlify/
+dist/
+
+!.env.example
+
+# demo video and its build tooling are delivered separately
+brag-output/

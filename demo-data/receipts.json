@@ -1,0 +1,57 @@
+[
+  {
+    "id": "r01",
+    "file": "receipts/r01.png",
+    "expected": {
+      "total": 12500,
+      "vendor": "Abay Distributors",
+      "category": "inventory",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "r02",
+    "file": "receipts/r02.png",
+    "expected": {
+      "total": 2340,
+      "vendor": "City Power Office",
+      "category": "utilities",
+      "date": "2026-12-05"
+    }
+  },
+  {
+    "id": "r03",
+    "file": "receipts/r03.png",
+    "expected": {
+      "total": 780,
+      "vendor": "Merkato Stationery",
+      "category": "supplies",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "r04",
+    "file": "receipts/r04.png",
+    "expected": {
+      "total": 1150,
+      "vendor": "Bole Print Shop",
+      "category": "supplies",
+      "review": true,
+      "note": "blurry: expect low confidence",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "r05",
+    "file": "receipts/r05.png",
+    "expected": {
+      "total": 12500,
+      "vendor": "Abay Distributors",
+      "category": "inventory",
+      "review": true,
+      "duplicate_of": "r01",
+      "note": "rotated copy of r01",
+      "date": "2026-12-08"
+    }
+  }
+]

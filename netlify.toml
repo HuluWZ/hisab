@@ -1,0 +1,14 @@
+[build]
+  command = "npm run web:build"
+  publish = "web/dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["config/deadlines.json"]
+
+# Single-page dashboard: unknown paths serve index.html (the /api/* function route is declared in api.mts).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

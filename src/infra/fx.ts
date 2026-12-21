@@ -1,0 +1,19 @@
+import { ExternalServiceError } from "../core/errors";
+
+// Free exchange-rate API (no key). The rate is indicative, not the National Bank of Ethiopia's official rate,
+// so every conversion stores the rate and its source, and the owner can override it per entry.
+
+const cache = new Map<string, { rate: number; at: number }>();
+
+export async function etbPer(currency: string): Promise<{ rate: number; source: string }> {
+  const cur = currency.toUpperCase();
+  if (cur === "ETB") return { rate: 1, source: "identity" };
+  const hit = cache.get(cur);
+  if (hit && Date.now() - hit.at < 6 * 3600_000) return { rate: hit.rate, source: "open.er-api.com (cached)" };
+  const res = await fetch(`https://open.er-api.com/v6/latest/${cur}`, { signal: AbortSignal.timeout(10_000) });
+  const body: any = await res.json();
+  const rate = body?.rates?.ETB;
+  if (!res.ok || typeof rate !== "number") throw new ExternalServiceError("Exchange rate", `no ETB rate for ${cur}`);
+  cache.set(cur, { rate, at: Date.now() });
+  return { rate, source: "open.er-api.com" };
+}
