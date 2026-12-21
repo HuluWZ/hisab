@@ -45,7 +45,7 @@ export async function postOrHold(actor: Person, d: EntryDraft, idemKey: string):
     entries.typicalAmounts(actor.shopId, { counterparty: d.counterparty, kind: d.kind, category }),
     entries.countNearDuplicates(actor.shopId, { kind: d.kind, amountSantim: santim, counterparty: d.counterparty }, { from: addDays(d.date, -DUPLICATE_WINDOW_DAYS), to: addDays(d.date, DUPLICATE_WINDOW_DAYS) }),
   ]);
-  const verdict = verify({ amountSantim: santim, items: d.items, modelConfidence: d.modelConfidence, history, duplicates, ruleHit: !!ruleCategory });
+  const verdict = verify({ amountSantim: santim, itemsBasisMinor: minor, items: d.items, modelConfidence: d.modelConfidence, history, duplicates, ruleHit: !!ruleCategory });
   const needsOwner = actor.role !== "owner" && santim >= LARGE_ENTRY_SANTIM;
 
   if (!verdict.autoPost || needsOwner) {

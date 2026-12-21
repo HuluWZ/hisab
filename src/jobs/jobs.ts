@@ -15,8 +15,13 @@ import { agingText, forecastText, stockStatus, summaryText } from "../services/r
 const REMINDER_LOOKAHEAD_DAYS = 7;
 const PAYMENT_LOOKAHEAD_DAYS = 3;
 
-async function notifyOwners(shopId: number, text: string) {
-  for (const id of await people.ownerTelegramIds(shopId)) await send(id, text).catch((e) => log.warn("notify_failed", { shopId, error: String(e) }));
+/** Returns how many owners actually received the message, so a reminder stays pending when nobody did. */
+async function notifyOwners(shopId: number, text: string): Promise<number> {
+  let delivered = 0;
+  for (const id of await people.ownerTelegramIds(shopId)) {
+    try { await send(id, text); delivered++; } catch (e) { log.warn("notify_failed", { shopId, error: String(e) }); }
+  }
+  return delivered;
 }
 
 /** One failing shop must not stop the others: each shop's work runs in its own try. */
@@ -39,7 +44,8 @@ export async function dailyReminders(): Promise<string> {
       const due = deadlines.reminder_offsets_days.filter((o) => days <= o && !r.sent_offsets.includes(o));
       if (!due.length) continue;
       const note = r.label.startsWith("Tax deadline") ? "\nPlease confirm the exact date with the Ministry of Revenues. I only remind; I don't calculate tax." : "";
-      await notifyOwners(shopId, `Reminder: ${r.label} is ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`} (${r.due_on}, ${formatEthiopian(r.due_on)}).${note}`);
+      const delivered = await notifyOwners(shopId, `Reminder: ${r.label} is ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`} (${r.due_on}, ${formatEthiopian(r.due_on)}).${note}`);
+      if (!delivered) continue; // try again on the next run
       await markSent(r.id, [...r.sent_offsets, ...due]);
       n++;
     }

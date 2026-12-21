@@ -11,7 +11,12 @@ export async function tg(method: string, body: Record<string, unknown>): Promise
   return res.json();
 }
 
-export const send = (chatId: number | string, text: string) => tg("sendMessage", { chat_id: chatId, text: text.slice(0, 4000) });
+/** Throws when Telegram refuses the message (blocked bot, bad chat), so callers never treat a failed send as delivered. */
+export async function send(chatId: number | string, text: string) {
+  const r = await tg("sendMessage", { chat_id: chatId, text: text.slice(0, 4000) });
+  if (r?.ok === false) throw new ExternalServiceError("Telegram", `sendMessage failed: ${r.description}`);
+  return r;
+}
 
 /** Downloads a Telegram file (photo, CSV) into memory. */
 export async function download(fileId: string): Promise<Buffer> {

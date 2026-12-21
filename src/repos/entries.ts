@@ -49,9 +49,9 @@ const bind = (s: Scope, from = "1970-01-01", to = "2999-12-31") => [s.shopId, s.
 
 export async function totals(s: Scope, from?: string, to?: string) {
   const [r] = await q<{ income: number; expense: number }>(
-    `select coalesce(sum(signed_santim) filter (where signed_santim > 0), 0) income,
-            coalesce(-sum(signed_santim) filter (where signed_santim < 0), 0) expense
-     from ledger where ${IN_SCOPE}`, bind(s, from, to));
+    `select coalesce(sum(signed_santim) filter (where kind = 'income'), 0) income,
+            coalesce(-sum(signed_santim) filter (where kind = 'expense'), 0) expense
+     from ledger where ${IN_SCOPE}`, bind(s, from, to)); // by kind, so reversing an expense lowers expense instead of adding income
   return r!;
 }
 
@@ -61,7 +61,7 @@ export const byCategory = (s: Scope, from?: string, to?: string, limit = 12) =>
 
 export const topSpending = (s: Scope, from: string, to: string, limit = 3) =>
   q<{ category: string; total: number }>(
-    `select category, -sum(signed_santim) total from ledger where ${IN_SCOPE} and signed_santim < 0 group by 1 order by 2 desc limit ${limit}`, bind(s, from, to));
+    `select category, -sum(signed_santim) total from ledger where ${IN_SCOPE} and kind = 'expense' group by 1 having -sum(signed_santim) > 0 order by 2 desc limit ${limit}`, bind(s, from, to));
 
 export const topCounterparties = (s: Scope, from?: string, to?: string) =>
   q<{ name: string; total: number }>(
@@ -72,8 +72,8 @@ export const recent = (s: Scope, from?: string, to?: string, limit = 10) =>
 
 export const dailyTotals = (s: Scope, from: string, to: string) =>
   q<{ date: string; income: number; expense: number }>(
-    `select occurred_on date, coalesce(sum(signed_santim) filter (where signed_santim > 0), 0) income,
-            coalesce(-sum(signed_santim) filter (where signed_santim < 0), 0) expense
+    `select occurred_on date, coalesce(sum(signed_santim) filter (where kind = 'income'), 0) income,
+            coalesce(-sum(signed_santim) filter (where kind = 'expense'), 0) expense
      from ledger where ${IN_SCOPE} group by 1 order by 1`, bind(s, from, to));
 
 export const list = (s: Scope, search: string, limit = 200) =>
@@ -91,17 +91,20 @@ export async function balance(shopId: number): Promise<number> {
 export const dailyNet = (shopId: number, since: string) =>
   q<{ date: string; signed: number }>("select occurred_on date, sum(signed_santim) signed from ledger where shop_id = $1 and occurred_on >= $2::date group by 1", [shopId, since]);
 
+/** An original entry that has not been reversed. Reversals, and the entries they cancel, are left out of history, duplicate checks and matching. */
+const LIVE = "reverses_id is null and not exists (select 1 from entries r where r.reverses_id = entries.id)";
+
 /** Earlier amounts for the same counterparty, or the same kind and category when there is no counterparty. */
 export async function typicalAmounts(shopId: number, who: { counterparty: string | null; kind: EntryKind; category: string }): Promise<number[]> {
   const rows = who.counterparty
-    ? await q<{ a: number }>("select amount_santim a from entries where shop_id = $1 and lower(counterparty) = lower($2) and reverses_id is null order by id desc limit 20", [shopId, who.counterparty])
-    : await q<{ a: number }>("select amount_santim a from entries where shop_id = $1 and kind = $2 and lower(category) = lower($3) and reverses_id is null order by id desc limit 20", [shopId, who.kind, who.category]);
+    ? await q<{ a: number }>(`select amount_santim a from entries where shop_id = $1 and lower(counterparty) = lower($2) and ${LIVE} order by id desc limit 20`, [shopId, who.counterparty])
+    : await q<{ a: number }>(`select amount_santim a from entries where shop_id = $1 and kind = $2 and lower(category) = lower($3) and ${LIVE} order by id desc limit 20`, [shopId, who.kind, who.category]);
   return rows.map((r) => r.a);
 }
 
 export async function countNearDuplicates(shopId: number, d: { kind: EntryKind; amountSantim: number; counterparty: string | null }, window: { from: string; to: string }): Promise<number> {
   const [r] = await q<{ n: number }>(
-    `select count(*) n from entries where shop_id = $1 and kind = $2 and amount_santim = $3 and reverses_id is null
+    `select count(*) n from entries where shop_id = $1 and kind = $2 and amount_santim = $3 and ${LIVE}
        and occurred_on between $4::date and $5::date and lower(coalesce(counterparty, '')) = lower($6)`,
     [shopId, d.kind, d.amountSantim, window.from, window.to, d.counterparty ?? ""]);
   return r!.n;
@@ -109,7 +112,7 @@ export async function countNearDuplicates(shopId: number, d: { kind: EntryKind; 
 
 export const between = (shopId: number, from: string, to: string) =>
   q<{ id: number; date: string; amount: number; counterparty: string | null }>(
-    "select id, occurred_on date, signed_santim amount, counterparty from ledger where shop_id = $1 and occurred_on between $2::date and $3::date and reverses_id is null", [shopId, from, to]);
+    "select id, occurred_on date, signed_santim amount, counterparty from ledger where shop_id = $1 and occurred_on between $2::date and $3::date and reverses_id is null and not exists (select 1 from entries r where r.reverses_id = ledger.id)", [shopId, from, to]);
 
 export const knownCounterparties = async (shopId: number) =>
   (await q<{ name: string }>("select distinct counterparty name from entries where shop_id = $1 and counterparty is not null union select distinct counterparty from payables where shop_id = $1", [shopId])).map((r) => r.name);

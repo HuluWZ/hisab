@@ -27,7 +27,7 @@ export async function createShopWithOwner(telegramId: number, displayName: strin
 export const addBranch = (shopId: number, name: string) => q("insert into branches (shop_id, name) values ($1,$2) on conflict do nothing", [shopId, name]);
 
 export const addPerson = (shopId: number, telegramId: number, role: Role, branchId: number | null) =>
-  q("insert into users (shop_id, telegram_id, name, role, branch_id) values ($1,$2,$3,$4,$5) on conflict (telegram_id) do nothing", [shopId, telegramId, `User ${telegramId}`, role, branchId]);
+  q("insert into users (shop_id, telegram_id, name, role, branch_id) values ($1,$2,$3,$4,$5) on conflict (telegram_id) do nothing returning id", [shopId, telegramId, `User ${telegramId}`, role, branchId]);
 
 export const ownerTelegramIds = async (shopId: number) =>
   (await q<{ telegram_id: number }>("select telegram_id from users where shop_id = $1 and role = 'owner'", [shopId])).map((r) => r.telegram_id);
@@ -50,7 +50,11 @@ export const saveSheetId = (shopId: number, sheetId: string) => q("update shops 
 export const recentLoginFailures = async (ip: string, windowMinutes: number) =>
   (await q<{ n: number }>("select count(*) n from login_failures where ip = $1 and at > now() - make_interval(mins => $2)", [ip, windowMinutes]))[0]!.n;
 
-export const recordLoginFailure = (ip: string) => q("insert into login_failures (ip) values ($1)", [ip]);
+export const recordLoginAttempt = (ip: string) => q("insert into login_failures (ip) values ($1)", [ip]);
+
+/** A successful sign-in is not a failure: drop the attempt that was counted before the code was checked. */
+export const forgetLoginAttempt = (ip: string) =>
+  q("delete from login_failures where ctid = (select ctid from login_failures where ip = $1 order by at desc limit 1)", [ip]);
 
 /** Old rows are dead weight once they fall outside the lockout window. */
 export const pruneLoginFailures = (olderThanMinutes: number) => q("delete from login_failures where at < now() - make_interval(mins => $1)", [olderThanMinutes]);

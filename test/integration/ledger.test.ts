@@ -91,6 +91,29 @@ test("selling an untracked title records the sale and does not invent negative s
   assert.equal((await q("select 1 from stock_items where title = 'Never Received'")).length, 0);
 });
 
+test("reversing an expense lowers expense; it never shows up as income", async () => {
+  const scope = { shopId: s.shopId, branchId: null };
+  const before = await entries.totals(scope);
+  await log(s.owner, { amount: 10000, counterparty: "Reversal Report Co", category: "reversal-test" });
+  const id = (await q<{ id: number }>("select id from entries where counterparty = 'Reversal Report Co'"))[0]!.id;
+  await registry.run(fresh(s.owner), "reverse_entry", { entry_id: id });
+  const after = await entries.totals(scope);
+  assert.equal(after.income, before.income);
+  assert.equal(after.expense, before.expense);
+  const top = await entries.topSpending(scope, "1970-01-01", "2999-12-31", 50);
+  assert.ok(!top.some((c) => c.category === "reversal-test"), "a fully reversed category should not rank as spending");
+});
+
+test("a reversed entry no longer counts as a duplicate or as a statement match", async () => {
+  await log(s.owner, { amount: 3333, counterparty: "Undo Supplier", category: "misc" });
+  const id = (await q<{ id: number }>("select id from entries where counterparty = 'Undo Supplier'"))[0]!.id;
+  await registry.run(fresh(s.owner), "reverse_entry", { entry_id: id });
+  const again = await log(s.owner, { amount: 3333, counterparty: "Undo Supplier", category: "misc" });
+  assert.match(again.text, /^Logged #/, "re-entering a corrected entry after a reversal is not a duplicate");
+  const live = await entries.between(s.shopId, "1970-01-01", "2999-12-31");
+  assert.equal(live.filter((e) => e.counterparty === "Undo Supplier").length, 1, "only the new entry is available to match a bank line");
+});
+
 test("stock lookup matches plurals and partial titles, but not ambiguous ones", async () => {
   await registry.run(fresh(s.owner), "adjust_stock", { title: "Atlas of Ethiopia", quantity: 10, direction: "received" });
   const r = await registry.run(fresh(s.owner), "adjust_stock", { title: "atlases", quantity: 2, direction: "sold" });

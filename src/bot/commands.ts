@@ -82,7 +82,8 @@ const commands: Record<string, Command> = {
       if (!ROLES.includes(role as people.Role)) throw new ValidationError(usage);
       const branch = branchName.length ? ctx.branches.find((b) => b.name.toLowerCase() === branchName.join(" ").toLowerCase()) : undefined;
       if (role === "manager" && !branch) throw new ValidationError("A manager needs a branch that exists, e.g. /adduser 12345 manager Bole");
-      await people.addPerson(ctx.actor.shopId, id, role as people.Role, role === "manager" ? branch!.id : null);
+      const added = await people.addPerson(ctx.actor.shopId, id, role as people.Role, role === "manager" ? branch!.id : null);
+      if (!added.length) throw new ValidationError(`${id} is already registered, so I left them as they are.`);
       return `Added ${id} as ${role}${branch ? ` for ${branch.name}` : ""}. They can message me now; I recognise them by their Telegram id.`;
     },
   },

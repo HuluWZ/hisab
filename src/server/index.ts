@@ -62,8 +62,10 @@ createServer(async (req, res) => {
     }
     if (url.pathname === "/telegram-webhook" && req.method === "POST") {
       if (req.headers["x-telegram-bot-api-secret-token"] !== env().TELEGRAM_WEBHOOK_SECRET) return void res.writeHead(403).end();
+      let update: unknown;
+      try { update = JSON.parse((await readBody(req)).toString()); } catch { return void res.writeHead(400).end(); }
       res.writeHead(202).end();
-      return void handleUpdate(JSON.parse((await readBody(req)).toString()));
+      return void handleUpdate(update);
     }
     const file = await serveStatic(url.pathname);
     res.writeHead(200, { "content-type": file.type }).end(file.body);

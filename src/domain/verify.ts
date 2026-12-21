@@ -6,6 +6,7 @@ export type Item = { name: string; qty: number; unit_price: number }; // unit_pr
 export type VerifyInput = {
   amountSantim: number;
   items?: Item[];
+  itemsBasisMinor?: number; // the amount in the receipt's own currency (hundredths), when that differs from amountSantim
   modelConfidence?: number;
   history: number[]; // earlier amounts (santim) for the same counterparty
   duplicates: number; // near-identical entries already in the ledger
@@ -19,8 +20,9 @@ export function verify(i: VerifyInput): { confidence: number; flags: string[]; a
   let c = i.modelConfidence ?? 0.8;
 
   if (i.items?.length) {
+    const basis = i.itemsBasisMinor ?? i.amountSantim; // line items are in the receipt's own currency, not converted santim
     const total = i.items.reduce((s, it) => s + Math.round(it.qty * it.unit_price * 100), 0);
-    if (Math.abs(total - i.amountSantim) > Math.max(100, i.amountSantim * 0.01)) {
+    if (Math.abs(total - basis) > Math.max(100, basis * 0.01)) {
       flags.push("items_total_mismatch");
       c -= 0.35;
     }

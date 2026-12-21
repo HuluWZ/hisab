@@ -8,6 +8,13 @@ test("clean extraction posts", () => {
   assert.equal(verify({ ...base, modelConfidence: 0.9 }).autoPost, true);
 });
 
+test("a foreign-currency receipt compares its items in the receipt's own currency", () => {
+  // 10 USD of items, stored as about 1,500 birr: the item total must be compared with 1,000 hundredths of USD, not with the santim.
+  const r = verify({ ...base, amountSantim: 150000, itemsBasisMinor: 1000, modelConfidence: 0.9, items: [{ name: "pens", qty: 5, unit_price: 2 }] });
+  assert.equal(r.autoPost, true);
+  assert.deepEqual(r.flags, []);
+});
+
 test("line items that do not add up go to review", () => {
   const r = verify({ ...base, modelConfidence: 0.9, items: [{ name: "novel", qty: 40, unit_price: 250 }] }); // 10,000 vs 12,500
   assert.deepEqual(r.flags, ["items_total_mismatch"]);

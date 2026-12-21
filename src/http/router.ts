@@ -37,15 +37,17 @@ const routes: Route[] = [
     method: "POST", path: "/login", public: true,
     async handle(c) {
       const { code } = loginBody.parse(await c.body());
-      if ((await people.recentLoginFailures(c.ip, LOCKOUT_MINUTES)) >= MAX_LOGIN_FAILURES) {
+      // Count the attempt first, so a burst of parallel guesses cannot all slip under the limit.
+      await people.recordLoginAttempt(c.ip);
+      if ((await people.recentLoginFailures(c.ip, LOCKOUT_MINUTES)) > MAX_LOGIN_FAILURES) {
         throw new TooManyRequestsError(`Too many wrong codes. Try again in ${LOCKOUT_MINUTES} minutes, or send /login to the bot for a new code.`);
       }
       const userId = await people.redeemLoginCode(sha256(code));
       if (!userId) {
-        await people.recordLoginFailure(c.ip);
         await people.pruneLoginFailures(LOCKOUT_MINUTES * 6);
         throw new AuthError("That code is wrong or expired. Send /login to the bot for a new one.");
       }
+      await people.forgetLoginAttempt(c.ip);
       return { token: signSession(userId) };
     },
   },
@@ -118,8 +120,8 @@ const routes: Route[] = [
   {
     method: "POST", path: "/jobs/:name", roles: OWNER,
     async handle({ params }) {
+      if (!Object.hasOwn(jobs, params.name!)) throw new NotFoundError("Job");
       const job = jobs[params.name as JobName];
-      if (!job) throw new NotFoundError("Job");
       return { result: await job() };
     },
   },
