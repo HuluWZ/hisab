@@ -104,6 +104,13 @@ test("reversing an expense lowers expense; it never shows up as income", async (
   assert.ok(!top.some((c) => c.category === "reversal-test"), "a fully reversed category should not rank as spending");
 });
 
+test("scopeFor confines a manager to their branch and gives owners and accountants the whole shop", () => {
+  const p = (role: string) => ({ shopId: 7, role, branchId: 3 });
+  assert.deepEqual(entries.scopeFor(p("manager")), { shopId: 7, branchId: 3 });
+  assert.deepEqual(entries.scopeFor(p("owner")), { shopId: 7, branchId: null });
+  assert.deepEqual(entries.scopeFor(p("accountant")), { shopId: 7, branchId: null });
+});
+
 test("a reversal is dated like its original, so a later report period never goes negative", async () => {
   const scope = { shopId: s.shopId, branchId: null };
   const before = await entries.totals(scope, "2026-12-01");

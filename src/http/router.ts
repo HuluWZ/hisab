@@ -151,7 +151,7 @@ export async function handleApi(req: Request): Promise<Response> {
 
     const user = route.public ? ({} as people.Person) : await authenticate(req);
     if (route.roles && !route.roles.includes(user.role)) throw new ForbiddenError("do this");
-    const scope: entries.Scope = { shopId: user.shopId, branchId: user.role === "manager" ? user.branchId : null }; // a manager only ever sees their own branch
+    const scope = entries.scopeFor(user); // a manager only ever sees their own branch
     const ip = req.headers.get("x-nf-client-connection-ip") ?? "unknown"; // set by Netlify, or by the Docker server from the socket; x-forwarded-for is client-controlled, so it is ignored
     const body = async () => {
       try { return await req.json(); } catch { throw new ValidationError("Body must be JSON."); }

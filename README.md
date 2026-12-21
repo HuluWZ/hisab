@@ -13,7 +13,7 @@
   <a href="https://github.com/HuluWZ/hisab/actions/workflows/ci.yml"><img src="https://github.com/HuluWZ/hisab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/node-22-339933" alt="Node 22">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/tests-46%20unit%20%2B%2033%20integration-1f6f5b" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-46%20unit%20%2B%2034%20integration-1f6f5b" alt="Tests">
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ Open [@HisabBookkeeperBot](https://t.me/HisabBookkeeperBot), send `/start`, then
 
 | | |
 | --- | --- |
-| **Technical execution** | Gemini agent with 11 tools. Append-only ledger enforced by the database. Money logic is plain tested code. 46 unit + 33 integration tests, 96% on a 26-case eval. |
+| **Technical execution** | Gemini agent with 11 tools. Append-only ledger enforced by the database. Money logic is plain tested code. 46 unit + 34 integration tests, 96% on a 26-case eval. |
 | **Delivery quality** | Live bot, dashboard and jobs. `docker compose up` runs it locally. CI runs types, lint, tests and build on every push. |
 | **Efficiency** | One Gemini call per write, about 3,400 tokens per message, median reply 6 s. Runs on free tiers. |
 
@@ -134,7 +134,7 @@ A bot can have a webhook or polling, not both. Polling removes any registered we
 npm run lint                # ESLint (typescript-eslint)
 npm test                    # 46 unit tests
 npm run db:up               # Postgres in Docker, plus the test database
-npm run test:integration    # 33 tests: real Postgres, scripted model, stubbed Telegram
+npm run test:integration    # 34 tests: real Postgres, scripted model, stubbed Telegram
 npm run eval                # real Gemini on 26 labelled cases (uses free-tier quota)
 ```
 
@@ -162,3 +162,4 @@ test/, demo-data/, db/, web/, scripts/, eval/
 - Dashboard login codes are six digits, single use, valid for ten minutes; five wrong guesses lock an address out for ten minutes. A code is not tied to one user, so a production version would ask for the Telegram id as well. The lockout keys on the client address: Netlify's header on the hosted site, the socket address under Docker (behind a reverse proxy that would be the proxy's address, so it needs mapping).
 - Editing the amount of a held foreign-currency entry on approval does not recompute its exchange-rate record, and a statement upload is not wrapped in one transaction.
 - Voice notes are not supported.
+- Known tidy-ups, found in review and left alone because the code is correct: the santim conversion and the "ETB" default are repeated across a few files, role lists and 28/30-day windows are written in several places, and a few exports are unused.

@@ -44,6 +44,9 @@ export async function findPosted(shopId: number, id: number) {
 
 /** A manager is scoped to one branch; owners and accountants see the whole shop (branchId null). */
 export type Scope = { shopId: number; branchId: number | null };
+
+/** The one place that decides what a person may see: a manager is confined to their own branch, everyone else gets the whole shop. */
+export const scopeFor = (p: { shopId: number; role: string; branchId: number | null }): Scope => ({ shopId: p.shopId, branchId: p.role === "manager" ? p.branchId : null });
 const IN_SCOPE = "shop_id = $1 and ($2::int is null or branch_id = $2) and occurred_on between $3::date and $4::date";
 const bind = (s: Scope, from = "1970-01-01", to = "2999-12-31") => [s.shopId, s.branchId, from, to];
 

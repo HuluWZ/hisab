@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { Branch, Person, Role } from "../repos/people";
-import type { Scope } from "../repos/entries";
+import { scopeFor, type Scope } from "../repos/entries";
 
 export type ToolContext = {
   actor: Person;
@@ -29,7 +29,7 @@ export type ToolDefinition<S extends z.ZodTypeAny = z.ZodTypeAny> = {
 
 export const defineTool = <S extends z.ZodTypeAny>(def: ToolDefinition<S>): ToolDefinition<S> => def;
 
-export const scopeOf = (ctx: ToolContext): Scope => ({ shopId: ctx.actor.shopId, branchId: ctx.actor.role === "manager" ? ctx.actor.branchId : null });
+export const scopeOf = (ctx: ToolContext): Scope => scopeFor(ctx.actor);
 
 /** A manager always acts in their own branch; others pick by name, defaulting to the first. */
 export function branchFor(ctx: ToolContext, name?: string): Branch {

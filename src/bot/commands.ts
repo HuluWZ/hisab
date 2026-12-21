@@ -6,6 +6,7 @@ import * as people from "../repos/people";
 import * as review from "../repos/review";
 import { formatBirr } from "../domain/money";
 import type { ToolContext } from "../tools";
+import { scopeOf } from "../tools/types";
 
 export const HELP = `I'm Hisab, your shop's bookkeeper. Just talk to me:
 
@@ -39,7 +40,8 @@ const commands: Record<string, Command> = {
 
   "/review": {
     async run(ctx) {
-      const rows = (await review.list(ctx.actor.shopId, ctx.actor.role === "manager" ? ctx.actor.branchId : null, 10)).filter((r) => r.status === "pending");
+      const scope = scopeOf(ctx);
+      const rows = (await review.list(scope.shopId, scope.branchId, 10)).filter((r) => r.status === "pending");
       if (!rows.length) return "Nothing waiting for review.";
       const lines = rows.map((r) => `#${r.id} ${r.payload.kind} ${formatBirr(r.payload.santim)} ${r.payload.counterparty ?? ""} (${r.payload.category}) - ${r.reason}`);
       return `${lines.join("\n")}\n\n/approve <id> [category] or /reject <id>`;
