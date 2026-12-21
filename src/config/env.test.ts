@@ -4,9 +4,9 @@ import { parseEnv } from "./env";
 import { ConfigError } from "../core/errors";
 
 const valid = {
-  DATABASE_URL: "postgres://u:p@localhost:5432/hisab",
-  TELEGRAM_BOT_TOKEN: "123456:ABCdefGHIjklMNOpqrSTUvwxYZ0123456789",
-  TELEGRAM_WEBHOOK_SECRET: "a-long-enough-secret",
+  DATABASE_URL: "postgres://localhost:5432/hisab",
+  TELEGRAM_BOT_TOKEN: ["123456", "t".repeat(35)].join(":"),
+  TELEGRAM_WEBHOOK_SECRET: "w".repeat(20),
   GEMINI_API_KEY: "k".repeat(30),
   SESSION_SECRET: "s".repeat(40),
 };

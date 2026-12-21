@@ -28,7 +28,7 @@ function Login() {
   return (
     <div className="login card">
       <h2>Hisab dashboard</h2>
-      <p className="mute">Send <b>/login</b> to the Hisab bot in Telegram and type the 6-digit code here. No password needed.</p>
+      <p className="mute">Send <b>/login</b> to the <a href="https://t.me/HisabBookkeeperBot" target="_blank" rel="noreferrer">Hisab bot</a> in Telegram and type the 6-digit code here. No password needed.</p>
       <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" inputMode="numeric" />{" "}
       <button className="act primary" onClick={() => api("/login", { code }).then((r) => { localStorage.setItem("hisab_token", r.token); location.reload(); }).catch((e) => setErr(e.message))}>Sign in</button>
       {err && <p className="out">{err}</p>}

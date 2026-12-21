@@ -12,7 +12,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: hisab
-          POSTGRES_PASSWORD: ci-password
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: hisab_test
         ports: ["5432:5432"]
         options: >-
@@ -20,7 +20,7 @@ jobs:
           --health-interval 3s
           --health-retries 20
     env:
-      TEST_DATABASE_URL: postgres://hisab:ci-password@localhost:5432/hisab_test
+      TEST_DATABASE_URL: postgres://hisab@localhost:5432/hisab_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

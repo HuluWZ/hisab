@@ -6,10 +6,10 @@ if (!/_test(\?|$)/.test(TEST_DB)) throw new Error("TEST_DATABASE_URL must point 
 
 Object.assign(process.env, {
   DATABASE_URL: TEST_DB,
-  TELEGRAM_BOT_TOKEN: "123456:ABCdefGHIjklMNOpqrSTUvwxYZ0123456789",
-  TELEGRAM_WEBHOOK_SECRET: "test-webhook-secret-123",
-  GEMINI_API_KEY: "test-gemini-key-0123456789",
-  SESSION_SECRET: "test-session-secret-0123456789abcdef",
+  TELEGRAM_BOT_TOKEN: ["123456", "t".repeat(35)].join(":"),
+  TELEGRAM_WEBHOOK_SECRET: "w".repeat(20),
+  GEMINI_API_KEY: "k".repeat(30),
+  SESSION_SECRET: "s".repeat(40),
   LOG_SILENT: "1",
 });
 
