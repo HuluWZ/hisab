@@ -28,4 +28,5 @@ test("Amharic month names and the Gregorian display format", async () => {
   const { formatEthiopian, formatGregorian, ETH_MONTHS_AM } = await import("./ethcal");
   assert.equal(formatEthiopian("2026-12-21", ETH_MONTHS_AM), "ታኅሣሥ 12, 2019");
   assert.equal(formatGregorian("2026-12-21"), "Dec 21, 2026");
+  assert.equal((await import("./ethcal")).displayEthiopian("2026-12-21"), "ታኅሣሥ 12, 2019"); // what the owner sees in replies
 });

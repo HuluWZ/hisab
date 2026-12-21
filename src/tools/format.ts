@@ -1,4 +1,4 @@
-import { formatEthiopian, formatGregorian } from "../domain/ethcal";
+import { displayEthiopian, formatGregorian } from "../domain/ethcal";
 import { formatBirr } from "../domain/money";
 
 const FLAG_LABELS: Record<string, string> = {
@@ -14,4 +14,4 @@ export const humanFlags = (flags: string[]) => (flags.length ? flags : ["low_con
 /** "+1,350 ETB · sales" for income, "-1,350 ETB · rent" for expenses. */
 export const amountLine = (kind: string, santim: number, category: string) => `${kind === "income" ? "+" : "-"}${formatBirr(santim)} · ${category}`;
 
-export const dateLabel = (iso: string) => `${formatGregorian(iso)} (${formatEthiopian(iso)})`;
+export const dateLabel = (iso: string) => `${formatGregorian(iso)} (${displayEthiopian(iso)})`;

@@ -1,4 +1,4 @@
-import { addDays, formatEthiopian } from "../domain/ethcal";
+import { addDays, displayEthiopian } from "../domain/ethcal";
 import { aging, daysOfStock, forecastCash, type Flow } from "../domain/forecast";
 import { formatBirr } from "../domain/money";
 import * as entries from "../repos/entries";
@@ -34,7 +34,7 @@ export async function forecastText(shopId: number, today: string): Promise<strin
   const f = await forecastData(shopId, today);
   const end = f.days[f.days.length - 1]!.balance;
   const head = f.shortfall
-    ? `Warning: projected shortfall on ${f.shortfall.date} (${formatEthiopian(f.shortfall.date)}): balance ${formatBirr(f.shortfall.balance)}${f.shortfall.because.length ? ` because of ${f.shortfall.because.join(", ")}` : ""}.`
+    ? `Warning: projected shortfall on ${f.shortfall.date} (${displayEthiopian(f.shortfall.date)}): balance ${formatBirr(f.shortfall.balance)}${f.shortfall.because.length ? ` because of ${f.shortfall.because.join(", ")}` : ""}.`
     : `No shortfall expected in the next 30 days; projected balance ${formatBirr(end)}.`;
   return `${head}\nBased on ${f.assumptions}.${f.lowConfidence ? "\nNote: little history, so treat this as a rough guess." : ""}\nTax payments are not included (Hisab only reminds).`;
 }

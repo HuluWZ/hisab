@@ -5,7 +5,7 @@ import { sha256 } from "../core/crypto";
 import { AuthError, ForbiddenError, NotFoundError, toAppError, TooManyRequestsError, ValidationError } from "../core/errors";
 import { log } from "../core/log";
 import { nextDue, type Deadline } from "../domain/deadlines";
-import { addDays, formatEthiopian } from "../domain/ethcal";
+import { addDays, displayEthiopian } from "../domain/ethcal";
 import { quotaLeft } from "../infra/gemini";
 import { jobs, type JobName } from "../jobs/jobs";
 import * as entries from "../repos/entries";
@@ -56,7 +56,7 @@ const routes: Route[] = [
     async handle({ user }) {
       const [shop, branches] = await Promise.all([people.shopName(user.shopId), people.listBranches(user.shopId)]);
       const t = today();
-      return { user: { id: user.id, name: user.name, role: user.role, branch_id: user.branchId }, shop, branches, today: t, todayEthiopian: formatEthiopian(t), quota: user.role === "manager" ? [] : await quotaLeft() };
+      return { user: { id: user.id, name: user.name, role: user.role, branch_id: user.branchId }, shop, branches, today: t, todayEthiopian: displayEthiopian(t), quota: user.role === "manager" ? [] : await quotaLeft() };
     },
   },
   { method: "GET", path: "/entries", roles: ALL, handle: ({ scope, query }) => entries.list(scope, query.get("q") ?? "") },
@@ -83,7 +83,7 @@ const routes: Route[] = [
       const t = today();
       const items = deadlines.deadlines.map((d) => {
         const due = nextDue(d as Deadline, t);
-        return { id: d.id, label: d.label, rule: d.rule, due, dueEthiopian: formatEthiopian(due), verified: d.verified };
+        return { id: d.id, label: d.label, rule: d.rule, due, dueEthiopian: displayEthiopian(due), verified: d.verified };
       });
       return { items, mine: await ops.customReminders(user.shopId, t) };
     },

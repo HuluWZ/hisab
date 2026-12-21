@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatEthiopian } from "../domain/ethcal";
+import { displayEthiopian } from "../domain/ethcal";
 import { formatBirr } from "../domain/money";
 import * as payables from "../repos/payables";
 import { isoDate } from "./schema";
@@ -24,7 +24,7 @@ export const recordPayable = defineTool({
     if (a.action === "create") {
       if (!a.due_date) return { text: "When is it due? I need a due date.", final: true };
       await payables.create(ctx.actor.shopId, { direction: a.direction, counterparty: a.counterparty, amountSantim: santim, dueOn: a.due_date, note: a.note ?? null });
-      return { text: `Recorded: ${a.direction === "payable" ? "you owe" : "owed to you by"} ${a.counterparty} ${formatBirr(santim)}, due ${a.due_date} (${formatEthiopian(a.due_date)}).` };
+      return { text: `Recorded: ${a.direction === "payable" ? "you owe" : "owed to you by"} ${a.counterparty} ${formatBirr(santim)}, due ${a.due_date} (${displayEthiopian(a.due_date)}).` };
     }
     const paid = await payables.settleOldest(ctx.actor.shopId, a.direction, a.counterparty, santim);
     return { text: paid ? `Applied ${formatBirr(paid.applied)} to ${a.counterparty}. ${formatBirr(paid.remaining)} still open.` : `No open ${a.direction} for ${a.counterparty}.` };

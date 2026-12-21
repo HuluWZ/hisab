@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatEthiopian } from "../domain/ethcal";
+import { displayEthiopian } from "../domain/ethcal";
 import { ensureReminder } from "../repos/ops";
 import { dateFields, resolveDate } from "./schema";
 import { defineTool } from "./types";
@@ -15,6 +15,6 @@ export const setReminder = defineTool({
     const due = resolveDate(a);
     if (!due) return { text: "I need a date (Gregorian or Ethiopian) for the reminder.", final: true };
     await ensureReminder(ctx.actor.shopId, a.label, due);
-    return { text: `Reminder set: "${a.label}" on ${due} (${formatEthiopian(due)}). I'll nudge you 7, 3 and 1 days before.` };
+    return { text: `Reminder set: "${a.label}" on ${due} (${displayEthiopian(due)}). I'll nudge you 7, 3 and 1 days before.` };
   },
 });

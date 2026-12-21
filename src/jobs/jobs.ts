@@ -1,7 +1,7 @@
 import deadlines from "../../config/deadlines.json" with { type: "json" };
 import { today } from "../core/clock";
 import { log } from "../core/log";
-import { addDays, daysBetween, formatEthiopian } from "../domain/ethcal";
+import { addDays, daysBetween, displayEthiopian } from "../domain/ethcal";
 import { nextDue, type Deadline } from "../domain/deadlines";
 import { formatBirr } from "../domain/money";
 import { exportLedger } from "../infra/sheets";
@@ -44,7 +44,7 @@ export async function dailyReminders(): Promise<string> {
       const due = deadlines.reminder_offsets_days.filter((o) => days <= o && !r.sent_offsets.includes(o));
       if (!due.length) continue;
       const note = r.label.startsWith("Tax deadline") ? "\nPlease confirm the exact date with the Ministry of Revenues. I only remind; I don't calculate tax." : "";
-      const delivered = await notifyOwners(shopId, `Reminder: ${r.label} is ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`} (${r.due_on}, ${formatEthiopian(r.due_on)}).${note}`);
+      const delivered = await notifyOwners(shopId, `Reminder: ${r.label} is ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`} (${r.due_on}, ${displayEthiopian(r.due_on)}).${note}`);
       if (!delivered) continue; // try again on the next run
       await markSent(r.id, [...r.sent_offsets, ...due]);
       n++;

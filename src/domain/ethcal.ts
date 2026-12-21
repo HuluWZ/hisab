@@ -39,6 +39,9 @@ export const formatEthiopian = (iso: string, months: readonly string[] = ETH_MON
   return `${months[e.month - 1]} ${e.day}, ${e.year}`;
 };
 
+/** What the owner sees: Amharic month names. The model's prompt keeps the English names it parses reliably. */
+export const displayEthiopian = (iso: string) => formatEthiopian(iso, ETH_MONTHS_AM);
+
 /** "Dec 21, 2026" regardless of the viewer's locale or timezone. */
 export const formatGregorian = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
