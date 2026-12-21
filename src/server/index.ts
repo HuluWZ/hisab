@@ -7,6 +7,7 @@ import { env } from "../config/env";
 import { log } from "../core/log";
 import { startPolling } from "../bot/poller";
 import { handleUpdate } from "../bot/bot";
+import { parseUpdate } from "../bot/update";
 import { handleApi } from "../http/router";
 import { jobs, type JobName } from "../jobs/jobs";
 import { SCHEDULES } from "../jobs/schedule";
@@ -56,16 +57,18 @@ createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
     if (url.pathname.startsWith("/api/")) {
       const body = ["GET", "HEAD"].includes(req.method ?? "GET") ? undefined : new Uint8Array(await readBody(req));
-      const r = await handleApi(new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body }));
+      // The client address comes from the socket, never from a header the caller controls (the login lockout keys on it).
+      const headers = { ...(req.headers as Record<string, string>), "x-nf-client-connection-ip": req.socket.remoteAddress ?? "unknown" };
+      const r = await handleApi(new Request(url, { method: req.method, headers, body }));
       res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
       return;
     }
     if (url.pathname === "/telegram-webhook" && req.method === "POST") {
       if (req.headers["x-telegram-bot-api-secret-token"] !== env().TELEGRAM_WEBHOOK_SECRET) return void res.writeHead(403).end();
-      let update: unknown;
-      try { update = JSON.parse((await readBody(req)).toString()); } catch { return void res.writeHead(400).end(); }
+      const update = parseUpdate((await readBody(req)).toString());
+      if (!update) return void res.writeHead(400).end();
       res.writeHead(202).end();
-      return void handleUpdate(update);
+      return void handleUpdate(update).catch((e) => log.error("webhook_update_failed", e));
     }
     const file = await serveStatic(url.pathname);
     res.writeHead(200, { "content-type": file.type }).end(file.body);

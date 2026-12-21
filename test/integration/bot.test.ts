@@ -20,6 +20,21 @@ test("an unknown user is told to /start, and /start creates a shop with that use
   assert.equal(u.role, "owner");
 });
 
+test("a reply Telegram refuses is not treated as a failure and gets no apology", async () => {
+  const real = globalThis.fetch;
+  let sends = 0;
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    if (String(input).endsWith("/sendMessage")) { sends++; return new Response(JSON.stringify({ ok: false, description: "Forbidden: bot was blocked by the user" })); }
+    return real(input, init);
+  }) as typeof fetch;
+  try {
+    await handleUpdate(msg(5000, "/help"));
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(sends, 1, "one attempt to send the reply, and no second apology message");
+});
+
 test("a message goes through the agent: tool call, ledger entry, trace, reply", async () => {
   const llm = scriptedLlm([{ call: { name: "log_transaction", args: { kind: "income", amount: 1800, category: "sales", counterparty: "Walk-in", confidence: 0.95 } } }]);
   await handleUpdate(msg(1001, "sold 3 textbooks 1800 cash"), llm);

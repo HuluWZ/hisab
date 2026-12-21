@@ -56,13 +56,13 @@ export async function dailyReminders(): Promise<string> {
 
 export async function weeklySummary(): Promise<string> {
   const t = today();
-  const sent = await forEachShop((shopId) => summaryAndAging(shopId, t));
-  return `weekly-summary: ${sent.length} shops`;
+  const delivered = await forEachShop((shopId) => summaryAndAging(shopId, t));
+  return `weekly-summary: ${delivered.reduce((a, b) => a + b, 0)} owners notified`;
 }
 
-async function summaryAndAging(shopId: number, t: string) {
+async function summaryAndAging(shopId: number, t: string): Promise<number> {
   const text = `Weekly summary\n${await summaryText({ shopId, branchId: null }, t, 7)}\n${await agingText(shopId, t)}`;
-  await notifyOwners(shopId, text);
+  return notifyOwners(shopId, text);
 }
 
 /** Reorder suggestions, supplier payments due within 3 days, and cash shortfall warnings. */
@@ -77,8 +77,8 @@ export async function dailyAlerts(): Promise<string> {
     for (const p of await payables.dueBetween(shopId, "payable", t, addDays(t, PAYMENT_LOOKAHEAD_DAYS))) lines.push(`Payment due ${p.due_on}: ${formatBirr(p.open)} to ${p.counterparty}.`);
     const forecast = await forecastText(shopId, t);
     if (forecast.startsWith("Warning")) lines.push(forecast);
-    if (lines.length) await notifyOwners(shopId, `Heads up\n${lines.join("\n")}`);
-    return lines.length;
+    if (!lines.length) return 0;
+    return (await notifyOwners(shopId, `Heads up\n${lines.join("\n")}`)) ? lines.length : 0; // count only alerts someone received
   });
   return `daily-alerts: ${counts.reduce((a, b) => a + b, 0)} alerts sent`;
 }

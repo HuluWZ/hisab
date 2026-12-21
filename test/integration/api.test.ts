@@ -90,3 +90,11 @@ test("five wrong codes lock that address out, even for a correct code, and other
   assert.equal(rows, 5, "retrying while locked out must not record more attempts, or the lockout never ends");
   assert.equal((await attempt("424242", "198.51.100.7")).status, 200);
 });
+
+test("a spoofed x-forwarded-for does not give a guesser a fresh address", async () => {
+  await q("delete from login_failures");
+  const spoof = (n: number) =>
+    handleApi(new Request("http://x/api/login", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${n}` }, body: JSON.stringify({ code: `99999${n}` }) }));
+  for (let i = 0; i < 5; i++) assert.equal((await spoof(i)).status, 401);
+  assert.equal((await spoof(6)).status, 429, "rotating x-forwarded-for must not reset the lockout");
+});

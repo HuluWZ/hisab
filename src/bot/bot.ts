@@ -59,12 +59,15 @@ async function respond(msg: any, updateId: number, llm?: Llm): Promise<string | 
 export async function handleUpdate(update: any, llm?: Llm): Promise<void> {
   const msg = update.message;
   if (!msg || !(await claimUpdate(update.update_id))) return;
+  let reply: string | undefined;
   try {
-    const reply = await respond(msg, update.update_id, llm);
-    if (reply) await send(msg.chat.id, reply);
+    reply = await respond(msg, update.update_id, llm);
   } catch (e) {
     const err = toAppError(e);
     if (!err.expected) log.error("update_failed", err, { updateId: update.update_id });
     await send(msg.chat.id, userMessage(err)).catch(() => {});
+    return;
   }
+  // The work is done at this point. A reply that cannot be delivered (for example a blocked bot) is not a processing error.
+  if (reply) await send(msg.chat.id, reply).catch((e) => log.warn("reply_not_delivered", { updateId: update.update_id, error: String(e) }));
 }
