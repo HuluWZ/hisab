@@ -9,11 +9,11 @@ The demo shop is an illustrative bookshop with made-up data. No real business is
 
 ## At a glance
 
-| | Evidence |
+| | |
 | --- | --- |
-| **Technical execution** | Gemini function-calling agent over 11 tools. The ledger is append-only, enforced by a database trigger. Money logic (verifier, reconciliation, forecast, FX) is plain, unit-tested code. 41 unit and 28 integration tests, and a 26-case eval at 96%. |
-| **Delivery quality** | Live bot, dashboard and scheduled jobs. One command runs it locally (`docker compose up`). CI on every push. Env is validated at startup. Roles are enforced in code, and login has a lockout. |
-| **Efficiency** | One Gemini call per recorded message, about 3,400 tokens each, median reply 6 s. A per-model daily budget stays under the free tier and falls back to a second model. Everything runs on free tiers. |
+| **Technical execution** | Gemini agent with 11 tools. Append-only ledger enforced by the database. Money logic is plain tested code. 43 unit + 28 integration tests, 96% on a 26-case eval. |
+| **Delivery quality** | Live bot, dashboard and jobs. `docker compose up` runs it locally. CI runs types, lint, tests and build on every push. |
+| **Efficiency** | One Gemini call per write, about 3,400 tokens per message, median reply 6 s. Runs on free tiers. |
 
 ## What it does
 
@@ -27,18 +27,15 @@ The demo shop is an illustrative bookshop with made-up data. No real business is
 ## Architecture
 
 ```mermaid
-flowchart LR
-  O[Shop owner] -->|text, photo, CSV| TG[Telegram]
-  TG -->|webhook| BOT[Bot handler]
-  BOT --> AG[Agent loop]
-  AG <-->|function calling| GM[Gemini]
-  AG --> TL[11 tools]
-  TL --> SV[Services]
-  DASH[React dashboard] --> API[API router] --> SV
+flowchart TD
+  O([Shop owner]) -->|text, photo, CSV| TG[Telegram]
+  TG --> AG[Agent loop]
+  AG <--> GM[Gemini]
+  AG --> SV[Services]
+  WEB[Dashboard] --> SV
   JOB[Scheduled jobs] --> SV
-  SV --> DB[(Postgres, append-only ledger)]
-  JOB -->|nightly sync| GS[Google Sheets]
-  JOB -->|reminders and alerts| TG
+  SV --> DB[(Postgres ledger)]
+  JOB --> GS[Google Sheets]
 ```
 
 The model chooses a tool; everything that touches money is plain code. Tool schemas are zod, so the schema the model sees is the one that validates its arguments. The model never writes SQL, and roles live in the tool and route definitions, not the prompt.
@@ -46,24 +43,13 @@ The model chooses a tool; everything that touches money is plain code. Tool sche
 ## What happens to one message
 
 ```mermaid
-sequenceDiagram
-  participant O as Owner
-  participant B as Bot
-  participant G as Gemini
-  participant V as Verifier
-  participant L as Ledger
-  O->>B: "sold 3 atlases 1,350 cash"
-  B->>G: message and tool schemas
-  G-->>B: log_transaction(args, confidence)
-  B->>V: score the entry
-  alt confident, not a duplicate
-    V->>L: post entry
-    L-->>B: Logged, entry 156
-  else doubtful, duplicate or large
-    V->>L: hold in the review queue
-    L-->>B: Held for review, item 11
-  end
-  B-->>O: reply written by code, no second model call
+flowchart TD
+  A([Owner: sold 3 atlases, 1,350 cash]) --> B[Gemini picks a tool]
+  B --> C{Verifier}
+  C -->|confident| D[Post to ledger]
+  C -->|doubtful, duplicate, large| E[Hold for review]
+  D --> F([Logged, entry 156])
+  E --> G([Held for review, item 11])
 ```
 
 - **Replies come from code.** The bot cannot say "recorded" for something that was held, and a write costs one model call.
@@ -73,14 +59,13 @@ sequenceDiagram
 ## Delivery
 
 ```mermaid
-flowchart LR
-  CORE["Same handlers: handleUpdate, handleApi, jobs"]
-  NF["Netlify functions and Neon Postgres"] --> CORE
-  DK["docker compose: Postgres and app"] --> CORE
-  CI["GitHub Actions: types, unit, integration, web build"] --> CORE
+flowchart TD
+  CODE[Same handlers] --> NF[Netlify + Neon]
+  CODE --> DK[Docker Compose]
+  CODE --> CI[GitHub Actions]
 ```
 
-Netlify runs the webhook as a background function (so the agent is not cut off at 10 seconds), the API as one function, and four scheduled functions. The same code runs in Docker or locally.
+Netlify runs the webhook as a background function (so the agent is not cut off at 10 seconds), the API as one function, and four scheduled functions. CI runs the type check, ESLint, both test suites and the web build on every push.
 
 ## Run it
 
@@ -109,13 +94,14 @@ A bot can have a webhook or polling, not both. Polling removes any registered we
 ## Tests
 
 ```bash
-npm test                    # 41 unit tests
+npm run lint                # ESLint (typescript-eslint)
+npm test                    # 43 unit tests
 npm run db:up               # Postgres in Docker, plus the test database
 npm run test:integration    # 28 tests: real Postgres, scripted model, stubbed Telegram
 npm run eval                # real Gemini on 26 labelled cases (uses free-tier quota)
 ```
 
-The eval runs 21 messages (English, Amharic, Ethiopian dates, USD, refunds, oversized amounts) and 5 receipt images through the real agent. Latest: **25 of 26 (96%)**, categories 22 of 22. The one miss is a deliberately blurry receipt, read correctly but posted instead of held.
+The eval runs 21 messages (English, Amharic, Ethiopian dates, USD, refunds, oversized amounts) and 5 receipt images through the real agent. Latest: **25 of 26 (96%)** on amount, kind and outcome. The one miss is a deliberately blurry receipt, read correctly but posted instead of held. Category wording matched on 20 of 22 (free text, so it varies run to run; it was 22 of 22 on the previous run).
 
 ## Layout
 

@@ -26,6 +26,21 @@ test("every registered tool produces a Gemini declaration", () => {
   for (const d of decls) assert.equal(d.parameters.type, "OBJECT", d.name);
 });
 
+test("declarations contain only fields Gemini accepts, with uppercase string types", () => {
+  const allowed = new Set(["type", "description", "enum", "properties", "required", "items"]);
+  const check = (g: any, where: string) => {
+    for (const k of Object.keys(g)) assert.ok(allowed.has(k), `${where}: unsupported key ${k}`);
+    assert.match(g.type, /^[A-Z]+$/, `${where}: type must be a single uppercase string`);
+    for (const [k, v] of Object.entries(g.properties ?? {})) check(v, `${where}.${k}`);
+    if (g.items) check(g.items, `${where}[]`);
+  };
+  for (const d of registry.declarations()) check(d.parameters, d.name);
+});
+
+test("toGemini treats nullable fields as their base type", () => {
+  assert.equal(toGemini(z.object({ note: z.string().nullable() })).properties!.note!.type, "STRING");
+});
+
 const echo = defineTool({ name: "echo", description: "d", schema: z.object({ n: z.number().positive() }), allow: ["owner"], action: "echo", handler: async (_c, a) => ({ text: `n=${a.n}` }) });
 const boom = defineTool({ name: "boom", description: "d", schema: z.object({}), allow: ["owner"], action: "boom", handler: async () => { throw new Error("secret detail"); } });
 const reg = new ToolRegistry([echo, boom]);

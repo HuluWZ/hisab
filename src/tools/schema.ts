@@ -1,35 +1,30 @@
-import { z, type ZodTypeAny } from "zod";
+import { z } from "zod";
 import { fromEthiopian, type EthDate } from "../domain/ethcal";
 
 export type GeminiSchema = { type: string; description?: string; enum?: string[]; properties?: Record<string, GeminiSchema>; required?: string[]; items?: GeminiSchema };
 
-/** Converts the subset of zod used by the tools into Gemini's function-declaration schema. */
-export function toGemini(schema: ZodTypeAny): GeminiSchema {
-  const def = schema._def;
-  const described = (g: GeminiSchema): GeminiSchema => (schema.description ? { ...g, description: schema.description } : g);
-  switch (def.typeName) {
-    case "ZodOptional":
-    case "ZodNullable":
-    case "ZodDefault": {
-      const inner = toGemini(def.innerType);
-      return schema.description ? { ...inner, description: schema.description } : inner;
-    }
-    case "ZodString": return described({ type: "STRING" });
-    case "ZodNumber": return described({ type: def.checks.some((c: { kind: string }) => c.kind === "int") ? "INTEGER" : "NUMBER" });
-    case "ZodEnum": return described({ type: "STRING", enum: def.values });
-    case "ZodArray": return described({ type: "ARRAY", items: toGemini(def.type) });
-    case "ZodObject": {
-      const shape: Record<string, ZodTypeAny> = def.shape();
-      const required = Object.keys(shape).filter((k) => !shape[k]!.isOptional());
-      return described({
-        type: "OBJECT",
-        properties: Object.fromEntries(Object.entries(shape).map(([k, v]) => [k, toGemini(v)])),
-        ...(required.length ? { required } : {}),
-      });
-    }
-    default: throw new Error(`toGemini: unsupported zod type ${def.typeName}`);
+type JsonSchema = { type?: string | string[]; description?: string; enum?: string[]; properties?: Record<string, JsonSchema>; required?: string[]; items?: JsonSchema; anyOf?: JsonSchema[] };
+
+/** Gemini accepts a small OpenAPI subset, so keep only the fields it understands. */
+function convert(j: JsonSchema): GeminiSchema {
+  if (j.anyOf) {
+    const inner = convert(j.anyOf.find((s) => s.type !== "null") ?? {});
+    return j.description ? { ...inner, description: j.description } : inner;
   }
+  const type = Array.isArray(j.type) ? (j.type.find((t) => t !== "null") ?? "string") : (j.type ?? "string"); // nullable comes as ["string","null"]
+  const out: GeminiSchema = { type: type.toUpperCase() };
+  if (j.description) out.description = j.description;
+  if (j.enum) out.enum = j.enum;
+  if (j.properties) {
+    out.properties = Object.fromEntries(Object.entries(j.properties).map(([k, v]) => [k, convert(v)]));
+    if (j.required?.length) out.required = j.required;
+  }
+  if (j.items) out.items = convert(j.items);
+  return out;
 }
+
+/** The tool's zod schema becomes its Gemini function declaration, so the model sees what validates its arguments. */
+export const toGemini = (schema: z.ZodType): GeminiSchema => convert(z.toJSONSchema(schema, { io: "input" }) as JsonSchema);
 
 // Reusable fields. A date can arrive as ISO or as an Ethiopian-calendar date that the model must not convert itself.
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").describe("ISO date YYYY-MM-DD");

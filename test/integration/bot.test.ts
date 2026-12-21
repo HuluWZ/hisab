@@ -1,11 +1,10 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { captureTelegram, closeDb, q, resetDb, scriptedLlm, seedShop, type Seeded } from "../helpers";
+import { captureTelegram, closeDb, q, resetDb, scriptedLlm, seedShop } from "../helpers";
 import { handleUpdate } from "../../src/bot/bot";
 
-let s: Seeded;
 const tgmock = captureTelegram();
-before(async () => { await resetDb(); s = await seedShop(); });
+before(async () => { await resetDb(); await seedShop(); });
 after(async () => { tgmock.restore(); await closeDb(); });
 
 let updateId = 1000;
