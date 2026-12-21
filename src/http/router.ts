@@ -37,11 +37,12 @@ const routes: Route[] = [
     method: "POST", path: "/login", public: true,
     async handle(c) {
       const { code } = loginBody.parse(await c.body());
-      // Count the attempt first, so a burst of parallel guesses cannot all slip under the limit.
+      const locked = () => new TooManyRequestsError(`Too many wrong codes. Try again in ${LOCKOUT_MINUTES} minutes, or send /login to the bot for a new code.`);
+      // A locked-out address records nothing, so retrying cannot push its own unlock time forward.
+      if ((await people.recentLoginFailures(c.ip, LOCKOUT_MINUTES)) >= MAX_LOGIN_FAILURES) throw locked();
+      // Count the attempt before checking the code, so a burst of parallel guesses cannot all slip under the limit.
       await people.recordLoginAttempt(c.ip);
-      if ((await people.recentLoginFailures(c.ip, LOCKOUT_MINUTES)) > MAX_LOGIN_FAILURES) {
-        throw new TooManyRequestsError(`Too many wrong codes. Try again in ${LOCKOUT_MINUTES} minutes, or send /login to the bot for a new code.`);
-      }
+      if ((await people.recentLoginFailures(c.ip, LOCKOUT_MINUTES)) > MAX_LOGIN_FAILURES) throw locked();
       const userId = await people.redeemLoginCode(sha256(code));
       if (!userId) {
         await people.pruneLoginFailures(LOCKOUT_MINUTES * 6);

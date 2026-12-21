@@ -13,7 +13,7 @@
   <a href="https://github.com/HuluWZ/hisab/actions/workflows/ci.yml"><img src="https://github.com/HuluWZ/hisab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/node-22-339933" alt="Node 22">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/tests-44%20unit%20%2B%2030%20integration-1f6f5b" alt="Tests">
+  <img src="https://img.shields.io/badge/tests-44%20unit%20%2B%2031%20integration-1f6f5b" alt="Tests">
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ Open [@HisabBookkeeperBot](https://t.me/HisabBookkeeperBot), send `/start`, then
 
 | | |
 | --- | --- |
-| **Technical execution** | Gemini agent with 11 tools. Append-only ledger enforced by the database. Money logic is plain tested code. 44 unit + 30 integration tests, 96% on a 26-case eval. |
+| **Technical execution** | Gemini agent with 11 tools. Append-only ledger enforced by the database. Money logic is plain tested code. 44 unit + 31 integration tests, 96% on a 26-case eval. |
 | **Delivery quality** | Live bot, dashboard and jobs. `docker compose up` runs it locally. CI runs types, lint, tests and build on every push. |
 | **Efficiency** | One Gemini call per write, about 3,400 tokens per message, median reply 6 s. Runs on free tiers. |
 
@@ -134,7 +134,7 @@ A bot can have a webhook or polling, not both. Polling removes any registered we
 npm run lint                # ESLint (typescript-eslint)
 npm test                    # 44 unit tests
 npm run db:up               # Postgres in Docker, plus the test database
-npm run test:integration    # 30 tests: real Postgres, scripted model, stubbed Telegram
+npm run test:integration    # 31 tests: real Postgres, scripted model, stubbed Telegram
 npm run eval                # real Gemini on 26 labelled cases (uses free-tier quota)
 ```
 

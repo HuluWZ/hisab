@@ -104,6 +104,17 @@ test("reversing an expense lowers expense; it never shows up as income", async (
   assert.ok(!top.some((c) => c.category === "reversal-test"), "a fully reversed category should not rank as spending");
 });
 
+test("a reversal is dated like its original, so a later report period never goes negative", async () => {
+  const scope = { shopId: s.shopId, branchId: null };
+  const before = await entries.totals(scope, "2026-12-01");
+  await log(s.owner, { amount: 15000, counterparty: "Old Rent Co", category: "rent-old", date: "2026-11-01" });
+  const id = (await q<{ id: number }>("select id from entries where counterparty = 'Old Rent Co'"))[0]!.id;
+  await registry.run(fresh(s.owner), "reverse_entry", { entry_id: id });
+  const rev = (await q<{ d: string }>("select occurred_on d from entries where reverses_id = $1", [id]))[0]!.d;
+  assert.equal(rev, "2026-11-01");
+  assert.deepEqual(await entries.totals(scope, "2026-12-01"), before);
+});
+
 test("a reversed entry no longer counts as a duplicate or as a statement match", async () => {
   await log(s.owner, { amount: 3333, counterparty: "Undo Supplier", category: "misc" });
   const id = (await q<{ id: number }>("select id from entries where counterparty = 'Undo Supplier'"))[0]!.id;

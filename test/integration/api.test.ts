@@ -85,5 +85,8 @@ test("five wrong codes lock that address out, even for a correct code, and other
   const locked = await attempt("424242", "203.0.113.9");
   assert.equal(locked.status, 429);
   assert.match(((await locked.json()) as any).error, /Too many wrong codes/);
+  await attempt("424242", "203.0.113.9"); await attempt("111111", "203.0.113.9");
+  const rows = (await q<{ n: number }>("select count(*) n from login_failures where ip = '203.0.113.9'"))[0]!.n;
+  assert.equal(rows, 5, "retrying while locked out must not record more attempts, or the lockout never ends");
   assert.equal((await attempt("424242", "198.51.100.7")).status, 200);
 });
